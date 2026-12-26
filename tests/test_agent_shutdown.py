@@ -11,7 +11,13 @@ _CHART = os.path.join(os.path.dirname(__file__), "..", "charts", "traceroot")
 @pytest.mark.skipif(shutil.which("helm") is None, reason="helm not installed")
 @pytest.mark.parametrize(
     ("args", "seconds"),
-    [((), 60), (("--set", "agent.terminationGracePeriodSeconds=90"), 90)],
+    [
+        ((), 60),
+        (("--set", "agent.terminationGracePeriodSeconds=90"), 90),
+        (("--set", "agent.terminationGracePeriodSeconds=0"), 0),
+        # `helm upgrade --reuse-values` from an older chart leaves the key out.
+        (("--set", "agent.terminationGracePeriodSeconds=null"), 60),
+    ],
 )
 def test_agent_has_time_to_delete_its_sandboxes(args, seconds):
     out = subprocess.run(
